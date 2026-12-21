@@ -25,7 +25,7 @@ It is accessible to only you and anyone else you collaborate with (such as your 
 
 The `<projectfolder>/people/<username>` is your domain. This is where you have all the files that relates to your project.
 
-The name of the project folder is is also the name of the account that gets billed for the work on the cluster. When you run `gwf`, `srun`, `sbatch` or `slurm-jupyter` (see below) you must specify that project name using the `-A` or `--account` options (see below for more details on that). 
+The name of the project folder is is also the name of the account that gets billed for the work on the cluster. When you run `gwf`, `srun` or `sbatch` (see below) you must specify that project name using the `-A` or `--account` options (see below for more details on that). 
 
 ## Make a Git repository for your project
 
@@ -33,11 +33,14 @@ The name of the project folder is is also the name of the account that gets bill
 
 [Git](https://git-scm.com/) is a version control tool that you use from the terminal. A folder under Git control is called a repository. Git does not interfere with your files and it does not save them. It lets you monitor the state of your files so you can easily see if any files are added, modified, or removed, and it allows you to (manually) maintain a record of what files where changes when, how, and for what reason. 
 
-1. Start by creating your own [github account](https://github.com/join) if you do not have one already.
-2. Follow the instructions [on this page](https://www.inmotionhosting.com/support/server/ssh/how-to-add-ssh-keys-to-your-github-account/) to add ssh keys to GitHub.
-3. Email me your GitHub username on so I can add you to the shared GitHub account for our research group. I will create a repository for you with scaffold of folders and with placeholder files that will get you started in the right way.
-4. Wait for an email or notification and accept my inviation to the "munch-lab" GitHub organization and an email from me with the name of the repository I made for your project. On these pages, I will use `<repositoryname>` for the name of your repository.
-5. Make sure you are logged into your GitHub account and then go to the repository listing at the [munch-lab organization](https://github.com/orgs/munch-lab/repositories) on GitHub. Find the directory I made for you and have a look at what is in there. Leave it there for now.
+1. Create your own [GitHub account](https://github.com/join) if you do not have one, and turn on [two-factor authentication](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication).
+2. On the cluster, make an SSH key for GitHub (`ssh-keygen -t ed25519`, as on your laptop), print the public key with `cat ~/.ssh/id_ed25519.pub`, and add it to your GitHub account following [GitHub's instructions](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account). Check it with `ssh -T git@github.com`.
+3. Email me your GitHub username so I can add you to our research group's GitHub organization, [munch-group](https://github.com/munch-group). Your project repository will live there. It is made from our project template, [munch-group-project](https://github.com/munch-group/munch-group-project), which gives you the folders, the pixi setup, a gwf workflow and the documentation pages to start from.
+4. Accept the invitation to munch-group when it arrives. On these pages, `<repositoryname>` is the name of your project repository.
+
+::: {.callout-note}
+The project template is being turned into a [Copier](https://copier.readthedocs.io) template, so that projects can be created from it with one command and receive its later improvements. This page will describe that once it is ready; until then, we create your repository together.
+:::
 
 ### Cloning this git repository to the cluster
 
@@ -51,77 +54,65 @@ git config --global user.email <your_email@whatever.com>
 Go to your folder under the project folder (`~/<projectfolder>/people/<username>`). Once you are in that folder, you can "clone" your git repository from GitHub to the folder on the cluster.
 
 ```{.bash filename="Terminal"}
-git clone git@github.com:munch-lab/<repositoryname>.git
+git clone git@github.com:munch-group/<repositoryname>.git
 ```
 (replace `<repositoryname>` with the actual name of your repository).
 
 You now have a folder called `<projectfolder>/people/<username>/<repositoryname>` and this is where you must keep *all* your files for the project.
 
-If you `cd` into `<repositoryname>` and run `ls`, you will see a number of folders.
+If you `cd` into `<repositoryname>` and run `ls`, you see the folders and files of the project template; its `README.md` says what each is for. The most important:
 
-- `data`: Stores *small* (tens of megabases) data files you want to keep .
-- `sandbox`: Stores experiment and other files that are not yet part of your project workflow. This keeps the rest of the folder structure clean.
-- `scripts`: Stores Python scripts that that produces intermediate and final results.
-- `steps`: Stores intermediary files ("steps" on the way to final results).
-- `notebooks`: Stores Juptyer notebooks with code, documentation, and results.
-- `figures`: Stores result plots and figures you make.
-- `results`: Stores the small result files of your project (tens of megabases).
-- `reports`: Stores documents reporting your findings.
+- `data`: *small* input files you want to keep (up to tens of megabytes). Large raw data stays where it is on the cluster, read-only, and the workflow refers to it.
+- `scripts`: the scripts your workflow runs.
+- `notebooks`: Jupyter notebooks with your analyses, plots and their interpretation.
+- `steps`: intermediate files the workflow produces ("steps" on the way to final results).
+- `pixi.toml` and `pixi.lock`: the software the project needs.
 
-Files in all those folders are under Git control, *except* files in the `steps` folder. Those files are not backed up in any way, but should instead be reproducible using the code and information in your other folders.
+Everything is under Git control *except* the `steps` folder. Those files are not backed up, but can always be made again from the code and information in the rest of the repository.
 
 ::: {.callout-important}
 ## Warning: Files on the cluster are not backed up!
 
-Your files on the cluster are not backed up! If you want to backup files, you need to put them in a folder called BACKUP. But even if you do you may loose a week of work, since the backup loop is very slow. 
+Your files on the cluster are not backed up! If you want to back up files, you need to put them in a folder called BACKUP. But even then you may lose a week of work, since the backup loop is very slow.
 :::
 
-The best way to keep your progress safe, is to ensure is reproducible and pushed to GitHub as often as it makes sense (at least onece a day). The more often you do it, the less work you will loose if you accidentally delete or overwrite a file. More about that in @sec-reproducible-reserach and @sec-git-101.
+The best way to keep your progress safe is to keep it reproducible and pushed to GitHub as often as it makes sense (at least once a day). The more often you do it, the less work you will lose if you accidentally delete or overwrite a file. More about that in @sec-reproducible-reserach and @sec-git-101.
 
 ## The Pixi environment
 
-
-### How to run a Jupyter notebook on the cluster
-
-Jupyter runs best in the [Chrome browser](https://www.google.com/chrome) or Safari on Mac. For the best experience, install that before you go on. It does not need to be your default browser. `slurm-jupyter` will use it anyway. Now make sure you are on your own machine and that your `popgen` environment is activated. Then run this command to start a jupyter notebook on the cluster and send the display to your browser:
+Install pixi on the cluster as you did on your laptop. Log in and run:
 
 ```{.bash filename="Terminal"}
-slurm-jupyter -u <cluster_user_name> -A <projectfolder<> -e birc-project --chrome
+curl -fsSL https://pixi.sh/install.sh | bash
 ```
 
-(replace `<cluster_user_name>` with your cluster user name, `<projectfolder>` with your project folder name).
+Log out and in again, and check with `pixi --version`. Then, in your repository folder, install the project's environment, exactly as `pixi.lock` records it:
 
-Watch the terminal to see what is going on. After a while, a jupyter notebook should show up in your browser window. The first time you do this, your browser may refuse to show jupyter because the connection is unsafe. In Safari you are prompted with this winidow where you click "details":
+```{.bash filename="Terminal"}
+pixi install
+```
 
-<img src="img/mac_warning1.png" alt="image" width="450"/>
+Run the project's programs through pixi, e.g. `pixi run gwf status` or `pixi run python`. `pixi task list` shows the shortcuts the project defines (such as `pixi run test`). To add a package, use `pixi add <package>` and commit the changed `pixi.toml` and `pixi.lock`.
 
-Then you get this window and click "visit this website":
+### Jupyter notebooks in VS Code
 
-<img src="img/mac_warning2.png" alt="image" width="450"/>
+Connect VS Code to the cluster (see [Cluster access](cluster_access.qmd)), open your repository folder, and open a notebook in `notebooks/`. Click *Select Kernel* in the top right corner and choose the Python environment in your project's `.pixi/envs/default` folder (the project's environment must include `ipykernel`; `pixi add ipykernel` if it does not). The notebook now runs on the cluster, with the project's software.
 
-In Chrome, you can simply type the characters "thisisunsafe" while in the Chrome window:
-
-<img src="img/thisisunsafe.png" alt="image" width="450"/>
-
-Once ready, jupyter may ask for your cluster password. To close the jupyter notebook, press `Ctrl-c` in the terminal. Closing the browser window does **not** close down the jupyter on the cluster. You can [read this tutorial](https://www.dataquest.io/blog/jupyter-notebook-tutorial/) to learn how to use a jupyter notebook.
-
-### Visual Studio Code
-
-<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Visual_Studio_Code_1.35_icon.svg/2560px-Visual_Studio_Code_1.35_icon.svg.png" align="right" width="100" height="100" />
-
-You should install Visual Studio Code. VScode is great for developing scripts and editing text files. Once you have installed VScode, you should install the "Remote Development" extension. You do that by clicking the funny squares in the left bar and search for "Remote Development". Once installed, you can click the small green square in the lower-left corner to connect to the cluster. Select "Connect current window to host" then "Add new SSH host", then type `<username>@login.genome.au.dk`, then select the config file `.ssh/config`. Now you can click the small green square in the lower-left corner to connect to the cluster by selecting `login.genome.au.dk`. It may take a bit, but once it is done installing a remote server, you will have access to the files in your home folder on the cluster.
+::: {.callout-warning}
+VS Code connects to the cluster's front-end, which everyone shares. Plotting and small tables are fine there; anything that takes more than a few seconds of computing belongs in the workflow, or on a compute node (see below). This guide will describe running notebooks on a compute node from VS Code in a later update.
+:::
 
 ### Running interactive commands on the cluster
 
-When you log into the cluster, you land on the "front-end" of the cluster. Think of it as the lobby of a giant hotel. If you execute the `hostname` command, you will get `fe-open-01`. `fe1` is the name of the front-end machine. The "front-end" is a single machine shared by anyone who logs in. So you cannot run resource-intensive jobs there, but quick commands are ok. Commands that finish in less than ten seconds are ok. In the exercises for this course, you will run software that takes a much longer time to finish. So you need one of the computing machines on the cluster, so you can work on that instead. You ask for a computing machine by running this command:
+When you log into the cluster, you land on the "front-end" of the cluster. Think of it as the lobby of a giant hotel. If you execute the `hostname` command, you get the name of the front-end machine. The front-end is shared by everyone who logs in, so you cannot run resource-intensive jobs there; commands that finish in less than ten seconds are ok. For anything longer, you need one of the cluster's compute machines. You ask for a computing machine by running this command:
 
 ```{.bash filename="Terminal"}
 srun --mem-per-cpu=1g --time=3:00:00 --account=<projectfolder> --pty bash
 ```
 
-That says that you need at most one gigabyte of memory, that you need it for at most three hours (the duration of the exercise), and that the computing expenses should be billed to the project `<projectfolder>`. When you execute the command, your terminal will say "srun: job 40924828 queued and waiting for resources". That means that you are waiting for a machine. Once it prints "srun: job 40924828 has been allocated resources", you have been logged into a computing node. If you execute the `hostname` command, you will get something like `s05n20`. `s05n20` is a computing machine. The same way you moved from your own computer to front-end machine of the cluster by logging in using ssh, the command above moves you from the front-end to a compute machine. Now you can execute any command you like without causing trouble for anyone.
+That says that you need at most one gigabyte of memory, that you need it for at most three hours , and that the computing expenses should be billed to the project `<projectfolder>`. When you execute the command, your terminal will say "srun: job 40924828 queued and waiting for resources". That means that you are waiting for a machine. Once it prints "srun: job 40924828 has been allocated resources", you have been logged into a computing node. If you execute the `hostname` command, you will get something like `s05n20`. `s05n20` is a computing machine. The same way you moved from your own computer to front-end machine of the cluster by logging in using ssh, the command above moves you from the front-end to a compute machine. Now you can execute any command you like without causing trouble for anyone.
 
-Now try to log out of the compute node by executing the `exit` command or by pressing `Ctrl-d`. If you execute the `hostname` command again, you will get `fe1.genomedk.net` showing that you are back at the front-end machine.
+Now try to log out of the compute node by executing the `exit` command or by pressing `Ctrl-d`. If you execute the `hostname` command again, you see that you are back on the front-end.
 
 ### Queueing commands on the cluster
 
@@ -149,14 +140,13 @@ You submit the job using the `sbatch` command:
 sbatch myscript.sh
 ```
 
-Now your job is queued. Use the `mj` command to see what jobs you have queued or running. That will show something like this:
+Now your job is queued. See the jobs you have queued or running with:
 
-```txt
-                                                                        Alloc
-Job ID           Username Queue    Jobname    SessID NDS  S Elap Time   nodes
----------------- -------- -------- ---------- ------ ---  - ----------  -----
-34745986         kmt      normal   firstjob       --   1  R 0-00:19:27  s03n56
+```{.bash filename="Terminal"}
+squeue --me
 ```
+
+It shows each job's ID, name, state (`PD` pending, `R` running) and run time.
 
 If you want to cancel this job before it finishes, you can use the `scancel` command:
 
@@ -170,16 +160,10 @@ Once your job finishes, it has created the file `success.txt` and written "I can
 cat success.txt
 ```
 
-When you a program or script on the command line, it usually also prints some information in the terminal. When you run a job on the cluster there is no terminal to print to. Instead, this is written to two files that you can read when the job finishes. In this case, the fiels are called `firstjob.stdout` and `firstjob.stderr`. To see what is in them, you can use the `cat` command:
+A program run on the command line usually prints information to the terminal. A cluster job has no terminal, so Slurm writes that output to a file instead: `slurm-<job ID>.out` in the folder you submitted from (add `#SBATCH --output=firstjob.out` to the script to choose the name). Read it when the job has finished:
 
 ```{.bash filename="Terminal"}
-cat firstjob.stdout
-```
-
-and
-
-```{.bash filename="Terminal"}
-cat firstjob.stderr
+cat slurm-<job ID>.out
 ```
 
 That is basically it. 

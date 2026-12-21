@@ -132,3 +132,5 @@ steps
 
 /.quarto/
 _book/
+
+**/*.quarto_ipynb

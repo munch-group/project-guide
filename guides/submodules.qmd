@@ -1,6 +1,11 @@
 
 # Submodules
 
+::: {.callout-warning}
+## Being replaced
+This page describes an older way of combining workflows. Reusable analysis steps are now gwf modules made from the [munch-group-tool](https://github.com/munch-group/munch-group-tool) template, added to a project as git submodules and listed in its `analyses.yml`. The modules' own documentation explains how ([rfmix](https://munch-group.github.io/rfmix/), [itrails](https://munch-group.github.io/itrails/), [relate](https://munch-group.github.io/relate/), [recalling](https://munch-group.github.io/recalling/)); this page will be rewritten for it.
+:::
+
 Submodules are useful if you have analysis components that are used across many projects. It would good to have repos to use for subprojects for these components (between us, I think we have them)
 
 - HapMix

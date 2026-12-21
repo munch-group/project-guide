@@ -11,11 +11,11 @@ Still, even with the best of intentions, simply recording the commands you used 
 
 1. Define version and location of data (if any) that serve as raw input to your analysis.
 2. Use `pixi` to define which external tools and libraries your analysis depend on.
-3. Use `git` for version control and backup and host your repository at the [group's home on GitHub](https://github.com/munch-lab)
+3. Use `git` for version control and backup and host your repository in the [group's GitHub organization](https://github.com/munch-group)
 4. Use `gwf` to pipeline your computationally demanding steps in an executable workflow.
 5. Use executable `jupyter` notebooks for your experiments, plots, analyses, statistical tests, and interpretation.
 6. Use `quarto` to assemble reports or manuscripts that link directly to results in your notebooks.
-7. Make your GitHub repository public and render your project as web pages on the [group web page]()
+7. Make your GitHub repository public and publish your project's pages on GitHub Pages
 
 ## Specify raw input data
 
@@ -46,7 +46,7 @@ In the world of data projects, there are three kinds of data files.
 
 **Type 1 files:** Files representing the input to your project: sequencing reads, genomes, genotypes, etc. These are usually difficult or expensive to reproduce and once made they never change. They are often too large to fit on GitHub, so they are saved (and backed up) indefinitely on the cluster, and can be distributed upon request to other researchers that want to replicate your analysis. Often the data is only local copy of data also available in a public database. You can put such files in the `data` folder of your repository on the cluster, but unless they are very small, do not `git add` these files to Git control.
 
-**Type 2 files:** Files representing your work and the results from the project: documentation, scripts, code, gwf workflows, notebooks, plots, tables, etc. These files are usually as small as they are precious and they are the ones you add to your Git repository and puth to GitHub every time you change them. These files are `workflow.py`, and files you put in the `binder`, `scripts`, `notebooks`, `results`, `figures`, and `reports` folders.
+**Type 2 files:** Files representing your work and the results from the project: documentation, scripts, code, gwf workflows, notebooks, plots, tables, etc. These files are usually as small as they are precious and they are the ones you add to your Git repository and push to GitHub every time you change them: the workflow and its `analyses.yml`, `pixi.toml` and `pixi.lock`, and the files in `scripts`, `notebooks` and the documentation.
  
 **Type 3 files:** Files representing intermediary steps to get from files of type 1 to files of type 2. These can be large and many and often most of the harddisk space consumed by your project. However, they are easily regenerated if your project is reproducible. So type 3 files need *not* be saved indefinitely and they should *not* be added to your Git repository. In fact, type 3 files should be deleted as soon as the project is finished. All such files must be put in the `steps` folder or in folders inside the `steps` folder. This way, removing *all* type 3 files is safely done by deleting the content of the `steps` folder.
 
@@ -57,22 +57,14 @@ Pipeline the steps of the computationally demanding part of your analysis in exe
 ## Make your analysis executable
 
 Use [Jupyter](https://jupyter.org/) notebooks to assemble the code, documentation, and figures relevant to each part of your subsequent analysis. That way your analysis is what is produced by running your notebooks in order, no more, no less.
-placeholder notebooks in the notebooks `folder`
-
-name them so they sort lexicographically: `01_first_analysis.ipynb`, ` 02_second_analysis.ipynb`.
+Keep the notebooks in the `notebooks` folder and name them so they sort in the order they are meant to run: `01_first_analysis.ipynb`, `02_second_analysis.ipynb`.
 
 
 ## Make your reporting executable
 
 Compile your manuscript and any supplementary documents by linking to figures and results in your notebooks. This is easily done using tools like [Quarto](https://quarto.org/)
 
-Markdown / Qmarkdown / Notebooks
-
-the _quarto.yml file
-
-rendering
-
-at the project end set output-dir to docs, render the whole thing and add docs to repository
+Your project's `_quarto.yml` says which pages and notebooks make up the site. Render it with `pixi run quarto render`; GitHub publishes it from your repository when you push (see [Quarto reporting](quarto_jupyter.ipynb)).
 
 ## Make your entire project publicly available
 

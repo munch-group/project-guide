@@ -40,7 +40,7 @@ When you do, ssh prompts you for the password that goes with your cluster userna
   \____/\___|_| |_|\___/|_| |_| |_|\___|___/ \_| \_/
 ```
 
-If you run the `hostname` command again, you can see that you are now on `fe-open-01`. Now log out of the cluster again by typing `exit` and Enter (or pressing  Ctrl-d). You are now back on your laptop. Try `hostname` again and see the name of your computer.
+If you run the `hostname` command again, you can see that you are now on one of the cluster's front-end machines. Now log out of the cluster again by typing `exit` and Enter (or pressing  Ctrl-d). You are now back on your laptop. Try `hostname` again and see the name of your computer.
 
 
 
@@ -57,44 +57,42 @@ You can generate a unique public key from the private key but cannot get the pri
 So, if the cluster has your public key saved, it can authenticate you like this: The cluster sends your laptop a message encrypted using the public key. Your laptop then decrypts the message using its private key and sends it back. If the cluster receives a correctly decrypted message it knows it is you and logs you in.
 :::
 
-First, check if you have these two authentication files on your local machine: 
-
-```
-~/.ssh/id_rsa
-~/.ssh/id_rsa.pub
-```
-
-You can do so using the `ls` commmand:
+First, check whether you already have a key pair on your machine:
 
 ```{.bash filename="Terminal"}
-ls -a ~/.ssh
+ls ~/.ssh
 ```
 
-You most likely do not. If so, you generate authentication keys with the command below. Just press Enter when prompted for a file in which to save the key. Do not enter a passphrase when prompted - just press enter:
+If you see `id_ed25519` and `id_ed25519.pub`, you have one already; skip the next command. Otherwise, make one. Press Enter to accept the file name, and choose a passphrase when asked: it protects the key if your laptop is lost, and your system remembers it for you, so you rarely type it.
 
 ```{.bash filename="Terminal"}
-ssh-keygen -t rsa
-
+ssh-keygen -t ed25519
 ```
 
-Now use `ssh` to create a directory `~/.ssh` on the cluster (assuming your username on the cluster is `<cluster user name>`). SSH will prompt you for your password.
+Copy the public key to the cluster (it asks for your cluster password one last time):
 
 ```{.bash filename="Terminal"}
-ssh <cluster user name>@login.genome.au.dk mkdir -p .ssh
+ssh-copy-id <cluster user name>@login.genome.au.dk
 ```
 
-Finally, append the public `ssh` key on your local machine to the file `.ssh/authorized_keys` on the cluster and enter your password (replace `<cluster user name>` with your cluster user name):
+On Windows, where `ssh-copy-id` is missing, run this instead:
 
 ```{.bash filename="Terminal"}
-cat ~/.ssh/id_rsa.pub | ssh username@login.genome.au.dk 'cat >> .ssh/authorized_keys'
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh <cluster user name>@login.genome.au.dk "mkdir -p .ssh && cat >> .ssh/authorized_keys"
 ```
 
-From now on, you can log into the cluster from your local machine without being prompted for a password.
+Finally, give the cluster a short name. Add these lines to the file `~/.ssh/config` on your machine (create it if it does not exist):
 
-Try it:
+```txt
+Host genomedk
+    HostName login.genome.au.dk
+    User <cluster user name>
+```
+
+Now you can log in with just:
 
 ```{.bash filename="Terminal"}
-ssh <cluster user name>@login.genome.au.dk
+ssh genomedk
 ```
 
-(see, no password).
+(see, no password). VS Code uses the same name: in VS Code, open the command palette (`Cmd/Ctrl Shift P`), choose *Remote-SSH: Connect to Host...* and pick `genomedk`. The first connection takes a minute while VS Code installs its server on the cluster; then you can open folders and edit files on the cluster as if they were on your laptop.
