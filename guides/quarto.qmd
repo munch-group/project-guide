@@ -46,7 +46,7 @@ are rendered with the site. The thesis PDF is built locally
 
 On every push to `main`, the project's "Render and Publish" workflow
 renders the site and deploys it to GitHub Pages, at
-`https://munch-group.github.io/<repositoryname>/`. Turn it on once, when
-the results can be shown: the repository's *Settings → Pages → Source:
-GitHub Actions*. (A private repository's site is public unless the
-organization's plan allows private sites.)
+`https://munch-group.github.io/<repositoryname>/`. While the repository is
+private the workflow skips this (a private repository's site would be
+public). When you make it public, turn Pages on once: the repository's
+*Settings → Pages → Source: GitHub Actions*.
