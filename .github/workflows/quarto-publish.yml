@@ -1,38 +1,46 @@
-on:
-  push:
-    branches:
-      - main
-
 name: Render and Publish
 
-# you need these permissions to publish to GitHub pages
-# permissions: 
-#     contents: write
-#     pages: write
+# Renders the guide (a Quarto book) and deploys it to GitHub Pages as a
+# workflow artifact: no gh-pages branch. Needs, once, Settings → Pages →
+# Source: "GitHub Actions" (or:
+# gh api -X PUT repos/munch-group/project-guide/pages -f build_type=workflow).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write     # to deploy to Pages
+  id-token: write  # to verify the deployment's origin
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        
-      - name: Set up Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
-        # with:
-        #   # To install LaTeX to build PDF book 
-        #   tinytex: true 
-        #   # uncomment below and fill to pin a version
-        #   # version: SPECIFIC-QUARTO-VERSION-HERE
+      - uses: actions/checkout@v7
 
-      - name: Publish to GitHub Pages
-        uses: quarto-dev/quarto-actions/publish@v2
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      # Notebooks are not executed: the guide shows their saved outputs.
+      - name: Render the guide
+        run: quarto render --to html
+
+      - uses: actions/upload-pages-artifact@v4
         with:
-          target: gh-pages
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # this secret is always available for github actions
+          path: _book
 
-    permissions:
-      contents: write        
-#     pages: write
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
