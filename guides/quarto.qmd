@@ -1,0 +1,52 @@
+---
+verified: 2026-12-21
+---
+
+# Quarto reporting {#sec-quarto}
+
+[Quarto](https://quarto.org) turns your notebooks and text into your
+project's website: a book with a page per notebook, and optional slides
+and thesis. It is in your project's pixi environment.
+
+## Rendering
+
+```{.bash filename="Terminal"}
+pixi run docs        # renders the site into _book/
+```
+
+Open `_book/index.html` to look at it (in VS Code: right-click → *Open
+with Live Preview*, or download it). Quarto does **not** run the notebooks:
+it shows the outputs saved in them, so run `pixi run notebooks` first when
+results changed.
+
+`_quarto.yml` says which pages make up the book: add each new notebook to
+its `chapters` list.
+
+## Embedding results in text
+
+A notebook cell with a label (`#| label: fig-diversity`, `tbl-...`) can be
+embedded in another page, the thesis, or slides:
+
+```markdown
+{{< embed ../notebooks/02_diversity.ipynb#fig-diversity >}}
+```
+
+and cross-referenced as `@fig-diversity`. A cell that prints Markdown
+(`IPython.display.Markdown(f"... {value:.2f} ...")`) embeds text with
+computed numbers, so the text always matches the analysis.
+
+## Slides and thesis
+
+If you asked for them when creating the project, `slides/` and `thesis/`
+are rendered with the site. The thesis PDF is built locally
+(`pixi run quarto install tinytex` once, then
+`pixi run quarto render thesis --to pdf`).
+
+## Publishing
+
+On every push to `main`, the project's "Render and Publish" workflow
+renders the site and deploys it to GitHub Pages, at
+`https://munch-group.github.io/<repositoryname>/`. Turn it on once, when
+the results can be shown: the repository's *Settings → Pages → Source:
+GitHub Actions*. (A private repository's site is public unless the
+organization's plan allows private sites.)

@@ -1,0 +1,34 @@
+---
+verified: 2026-12-21
+---
+
+# Templates and modules {#sec-templates}
+
+The group's repositories are made from three
+[Copier](https://copier.readthedocs.io) templates. Each template's README
+is its documentation; this page only points to them.
+
+| Template | For | Docs |
+|:---|:---|:---|
+| [munch-group-project](https://github.com/munch-group/munch-group-project) | your analysis project | [README](https://github.com/munch-group/munch-group-project#readme) |
+| [munch-group-tool](https://github.com/munch-group/munch-group-tool) | an analysis module (a gwf workflow for one analysis) | [README](https://github.com/munch-group/munch-group-tool#readme) |
+| [munch-group-library](https://github.com/munch-group/munch-group-library) | a Python library, released to PyPI and conda | [README](https://github.com/munch-group/munch-group-library#readme) |
+
+All three share the pixi task names (`test`, `lint`, `format`, `docs`,
+`notebooks`, `commit`, `release-check`, `release`; see
+[Daily routines](daily_routines.qmd)), the release procedure, websites
+deployed to GitHub Pages from GitHub Actions, and the weekly pull request
+that brings template updates.
+
+## Analysis modules
+
+| Module | What it does | Docs |
+|:---|:---|:---|
+| [recalling](https://github.com/munch-group/recalling) | read mapping, sex-aware variant calling and joint genotyping with GATK | [site](https://munch-group.github.io/recalling/) |
+| [relate](https://github.com/munch-group/relate) | ancestral recombination graphs with Relate | [site](https://munch-group.github.io/relate/) |
+| [rfmix](https://github.com/munch-group/rfmix) | local ancestry inference with RFMix | [site](https://munch-group.github.io/rfmix/) |
+| [itrails](https://github.com/munch-group/itrails) | incomplete lineage sorting and speciation times with iTRAILS | [site](https://munch-group.github.io/itrails/) |
+
+Each module's repository has a `module.yml` describing its inputs,
+outputs and main settings, and releases `vX.Y.Z`; use released versions
+in your projects.

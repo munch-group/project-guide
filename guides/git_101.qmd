@@ -1,3 +1,7 @@
+---
+verified: 2026-12-21
+---
+
 
 # Version control {#sec-git-101}
 
@@ -35,4 +39,16 @@ In addition to keeping your precious files safe and backed up, your GitHub repos
 There is a cheat sheet [here](https://training.github.com/downloads/github-git-cheat-sheet/) and some good visual guides [here](https://ndpsoftware.com/git-cheatsheet.html) and [here](https://marklodato.github.io/visual-git-guide/index-en.html).
 
 
-The three most important commands to learn are: [git status](https://git-scm.com/docs/git-status), [git add](https://git-scm.com/docs/git-add), [git rm](https://git-scm.com/docs/git-rm), [git mv](https://git-scm.com/docs/git-mv), [git commit](https://git-scm.com/docs/git-commit) and [git push](https://git-scm.com/docs/git-push). 
+The three most important commands to learn are: [git status](https://git-scm.com/docs/git-status), [git add](https://git-scm.com/docs/git-add), [git rm](https://git-scm.com/docs/git-rm), [git mv](https://git-scm.com/docs/git-mv), [git commit](https://git-scm.com/docs/git-commit) and [git push](https://git-scm.com/docs/git-push).
+
+## More
+
+The commands you will use most: [git status](https://git-scm.com/docs/git-status),
+[git add](https://git-scm.com/docs/git-add), [git rm](https://git-scm.com/docs/git-rm),
+[git mv](https://git-scm.com/docs/git-mv), [git commit](https://git-scm.com/docs/git-commit),
+[git pull](https://git-scm.com/docs/git-pull) and [git push](https://git-scm.com/docs/git-push).
+There is a [cheat sheet](https://training.github.com/downloads/github-git-cheat-sheet/)
+and a good [visual guide](https://marklodato.github.io/visual-git-guide/index-en.html).
+
+`pixi run commit` commits what you staged with a message written by Claude
+(it needs an `ANTHROPIC_API_KEY`); read the message before you push.

@@ -1,0 +1,64 @@
+---
+verified: 2026-12-21
+---
+
+# GenomeDK facts {#sec-genomedk}
+
+The facts about the cluster that the rest of this guide relies on, in one
+place. GenomeDK's own documentation, <https://genome.au.dk/docs/>, is the
+authority; when it and this page disagree, it is right, and this page
+needs fixing (use "Report an issue" in the sidebar).
+
+::: {.callout-note collapse="true"}
+## Checked how
+
+Partitions and node names were checked on the cluster with `sinfo` on the
+date above. The rest is from experience and was not re-checked against
+genome.au.dk (not reachable from where this page was last edited); items
+marked *(to confirm)* need a look.
+:::
+
+## Logging in
+
+- Host: `login.genome.au.dk`, with SSH keys (see [Cluster access](cluster_access.qmd)).
+- You land on a **front-end** machine, shared by everyone: editing, git,
+  `gwf status`, plotting small tables. Anything that computes for more
+  than a few seconds goes to a compute node.
+
+## Projects and folders
+
+- Work happens in a **project folder**, which GenomeDK creates on
+  request for a group, with a name like `baboonadmixture`. The project's
+  name is also the **Slurm account** that is billed: `--account` in
+  `srun`/`sbatch`, `account:` in a project's `analyses.yml`.
+- Inside it: `data/` for the project's raw data (keep it read-only) and
+  `people/<username>/` for each member. Your repositories live in your
+  `people/<username>/` folder.
+- **Nothing is backed up** except folders named `BACKUP`, and those only
+  slowly *(to confirm: backup schedule)*. GitHub is your backup for code
+  and notebooks; raw data must be kept safe by other means.
+
+## Slurm
+
+| Partition | Time limit | For |
+|:---|:---|:---|
+| `normal` (default) | 7 days | most jobs |
+| `short` | 12 hours | short jobs (often start sooner) |
+| `gpu`, `gpu-l40s`, `gpu-h200` | 7 days | GPU jobs |
+| `gpu-short` | 2 hours | short GPU jobs |
+
+- Compute nodes are named like `cn-1001`; GPU nodes like `gn-1002`.
+- `srun --account=<project> --mem-per-cpu=1g --time=3:00:00 --pty bash`
+  gives an interactive shell on a compute node; `sbatch` queues a script;
+  `squeue --me` lists your jobs; `scancel <job ID>` cancels one.
+- gwf submits targets to Slurm with the cores, memory and time each module
+  sets; you rarely write `sbatch` scripts yourself.
+
+## Software
+
+- Install software with **pixi**, per project (`pixi.toml`, `pixi.lock`),
+  not with the cluster's module system or a personal conda installation.
+  pixi installs into your home folder and the project folder.
+- Quotas on home and project folders apply *(to confirm: sizes and the
+  command that shows usage)*; pixi's cache in your home folder can grow:
+  `pixi clean cache` frees it.

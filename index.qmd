@@ -1,8 +1,24 @@
+---
+verified: 2026-12-21
+---
+
 # Introduction {.unnumbered}
 
-These pages serve as a source of practical information to get you started. The part called "Project setup", takes you through the steps to get you set up on your own machine and on our computing cluster. You should go through this part in the order it is listed and make sure you have successfully completed each step before you go on. 
+Practical information for starting and running a reproducible research
+project in the group, on the GenomeDK cluster.
 
-The Quickstarts are introductions to the most important tools you will use. 
+- **Getting started**, in order: your laptop, access to the cluster, the
+  facts about the cluster, and creating your project from the group's
+  template. Finish each step before the next.
+- **Daily work**: the commands you use every day, workflows of analysis
+  modules, notebooks in VS Code, Quarto, git, and Claude Code.
+- **Background**: why we work this way, and the templates and modules
+  everything is made from.
+- **Python**: introductions to numpy, pandas and plotting.
 
-You will end up producing a set of pages much like these: your project's notebooks and reports, published from its repository.
+Each page says when it was last checked against the current setup. If
+something is wrong or missing, use *Report an issue* (or *Edit this page*)
+in the sidebar.
 
+You will end up with a site much like this one: your project's notebooks
+and reports, published from its repository.

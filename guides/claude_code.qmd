@@ -1,0 +1,45 @@
+---
+verified: 2026-12-21
+---
+
+# Claude Code {#sec-claude-code}
+
+[Claude Code](https://claude.com/claude-code) is an AI assistant that works
+in your terminal: it reads your repository, runs commands, and edits files.
+It is good at the chores around a project (writing `analyses.yml`
+sections, fixing a failing test, explaining an error, drafting a module)
+when you check what it does.
+
+## Always in a walls box
+
+In the group, Claude Code runs inside a **walls box**: a container that
+limits which folders it can write, which hosts it can reach, and what it
+can submit to Slurm. Inside the box it can work freely in your repository;
+it cannot push to GitHub, reach arbitrary websites, or touch other folders.
+Start one by running `walls` in your project folder (`walls --help` lists
+the options; ask Kasper to get it set up). Inside the box,
+`/walls/info/info.txt` says what this box allows: its folders, hosts and
+Slurm limits.
+
+What differs inside a box:
+
+| Outside | Inside a walls box |
+|:---|:---|
+| `git push` | `walls push main` (run by you, in a terminal outside the box) |
+| `git pull`, `git fetch` | `walls fetch`, which writes a bundle the box can read |
+| `copier copy gh:munch-group/...` | from a local checkout of the template |
+| `pixi run add-module NAME` | `pixi run add-module NAME --from ../NAME` (a local checkout) |
+
+`pixi run commit` inside a box commits, then prints the `walls push`
+command for you to run.
+
+## Working with it
+
+- It reads `CLAUDE.md` in your repository first: the template's version
+  describes the project's layout and rules. Add what it should know about
+  your project there.
+- The group's **munch-group-setup** skill teaches it the whole setup
+  (templates, modules, releases, walls). Ask Kasper to install it.
+- Read its changes before you commit them (`git diff`). You are the author
+  of what you commit.
+- Never give it passwords, tokens or private data paths it does not need.

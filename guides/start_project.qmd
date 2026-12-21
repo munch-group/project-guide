@@ -1,0 +1,90 @@
+---
+verified: 2026-12-21
+---
+
+# Start your project {#sec-start-project}
+
+Your project is a git repository in the group's GitHub organization,
+[munch-group](https://github.com/munch-group), made from the group's
+project template,
+[munch-group-project](https://github.com/munch-group/munch-group-project).
+The template gives you the folders, the software environment, a gwf
+workflow made of analysis modules, notebooks, and a website for your
+results, and it keeps improving: your project receives its updates as pull
+requests.
+
+## Before you start
+
+1. A [GitHub account](https://github.com/join) with
+   [two-factor authentication](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication).
+2. On the cluster, an SSH key for GitHub: `ssh-keygen -t ed25519`, then
+   add the contents of `~/.ssh/id_ed25519.pub` to your GitHub account
+   ([GitHub's instructions](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)).
+   Check it with `ssh -T git@github.com`.
+3. Email Kasper your GitHub username, and accept the invitation to
+   munch-group when it arrives.
+4. Tell git who you are, on the cluster:
+
+   ```{.bash filename="Terminal"}
+   git config --global user.name "Your Name"
+   git config --global user.email you@example.org
+   ```
+
+5. pixi on the cluster (see [Laptop setup](laptop_setup.qmd); the same
+   command works on the cluster): `pixi --version` should print a version.
+
+## Create the project
+
+Log in to the cluster, go to your folder in the project folder, and run
+(with your project's name instead of `my-project`: lowercase letters,
+digits and hyphens):
+
+```{.bash filename="Terminal"}
+cd ~/<projectfolder>/people/<username>
+pixi exec copier copy gh:munch-group/munch-group-project my-project
+```
+
+Copier asks for a short description, your name and email, and whether you
+want a `slides/` folder (talks) and a `thesis/` folder; say no if unsure,
+you can add them later. Then:
+
+```{.bash filename="Terminal"}
+cd my-project
+git init -b main
+pixi install          # the project's software; creates pixi.lock
+pixi run test
+git add -A
+git commit -m "Create my-project from template"
+gh repo create munch-group/my-project --private --source . --push
+```
+
+(`gh` is GitHub's command-line tool; `pixi exec gh auth login` logs you in
+the first time.) The repository is private; make it public when you
+publish.
+
+## What is in it
+
+| Path | What |
+|:---|:---|
+| `analyses.yml` | your workflow: which analysis modules run, on what data, with which settings |
+| `modules/` | the analysis modules, as git submodules at released versions |
+| `steps/` | the workflow's outputs (not in git; can always be made again) |
+| `data/` | *small* input files that belong in git (sample tables, region lists) |
+| `notebooks/` | your analyses of the results: tables, figures, interpretation |
+| `pixi.toml`, `pixi.lock` | the software environment (in git: it makes the project reproducible) |
+| `_quarto.yml`, `index.qmd` | the project's website |
+| `README.md` | the same overview, and the daily commands |
+
+Large raw data stays where it is on the cluster, read-only, and
+`analyses.yml` refers to it by path.
+
+## First steps
+
+1. Set your Slurm account (your project folder's name) in `analyses.yml`:
+   `account: <projectfolder>`.
+2. Add the analysis modules you need (see [Workflows](workflows.qmd)):
+   `pixi run add-module relate`.
+3. Open the project in VS Code (see [Notebooks](notebooks.qmd)).
+
+From here on, [Daily routines](daily_routines.qmd) has the commands you
+use every day.

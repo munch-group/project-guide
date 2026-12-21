@@ -1,0 +1,76 @@
+name: Check the guide
+
+# Weekly, and on changes: the guide renders, its links work, its pages were
+# verified recently, and the commands on "Start your project" (and their
+# equivalents for the other templates) still create working repositories.
+# A failure here means the guide (or a template) needs attention.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"  # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-and-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render
+        run: quarto render --to html
+
+      - name: Pages not verified for six months
+        run: python3 tools/check-verified.py
+
+      - name: Links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --max-retries 3 --timeout 30
+            --exclude '^https://github\.com/munch-group/[^/]+/(edit|issues/new)'
+            --exclude 'login\.genome\.au\.dk'
+            '_book/**/*.html'
+          fail: true
+
+  templates:
+    # As on "Start your project": create a repository from each template and
+    # run its checks, resolving environments from scratch.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: munch-group-project
+            checks: lint test
+          - template: munch-group-tool
+            checks: test smoke
+          - template: munch-group-library
+            checks: lint test
+    steps:
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          run-install: false
+
+      - name: Create a repository from ${{ matrix.template }}
+        run: |
+          pixi exec copier copy --defaults --trust \
+            --data author_name="Test Author" --data author_email=test@example.com \
+            gh:munch-group/${{ matrix.template }} my-repo
+          cd my-repo
+          git init -q -b main
+          pixi install --all
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "Create from template"
+
+      - name: Run its checks
+        working-directory: my-repo
+        run: for t in ${{ matrix.checks }}; do pixi run "$t"; done

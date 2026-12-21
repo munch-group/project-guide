@@ -1,0 +1,52 @@
+---
+verified: 2026-12-21
+---
+
+# Daily routines {#sec-daily}
+
+Every repository made from a munch-group template (projects, analysis
+modules, libraries) has the same pixi tasks, so the same commands work
+everywhere. `pixi task list` shows a repository's tasks.
+
+## The commands
+
+| Task | Command |
+|:---|:---|
+| Get the latest changes | `git pull` (`git pull --recurse-submodules` in a project) |
+| See what the workflow would run, and its state | `pixi run gwf status` |
+| Run the workflow | `pixi run gwf run` (from the front-end: gwf submits the jobs) |
+| Add an analysis module | `pixi run add-module NAME`, then a section in `analyses.yml` |
+| Add a package | `pixi add NAME` |
+| Rerun the notebooks | `pixi run notebooks` |
+| Render the website | `pixi run docs` (open `_book/index.html`) |
+| Check code | `pixi run lint` (`pixi run format` tidies it), `pixi run test` |
+| Commit | `git add FILES`, then `pixi run commit` (Claude writes the message) or `git commit -m "..."` |
+| Push | `git push` |
+| Mark a version (a talk, a paper) | `pixi run release minor`, then `git push` |
+
+## A day's work
+
+1. `git pull`, so you start from what is on GitHub.
+2. Change settings in `analyses.yml`, or add a module;
+   `pixi run test` checks the file, `pixi run gwf status` shows what that
+   makes run; `pixi run gwf run` runs it.
+3. Work in notebooks (see [Notebooks](notebooks.qmd)), reading results
+   from `steps/`.
+4. Commit what you changed, with a message that says why, and push. At
+   least once a day: the cluster is not backed up, GitHub is.
+
+## Template updates
+
+When the template gets better, a pull request called "Update from template
+vX.Y.Z" appears in your repository. Read it, and
+merge it on GitHub; then `git pull`. If it says it has conflicts, ask for
+help, or resolve them on its branch.
+
+## Releases
+
+`pixi run release minor` (or `major`, `patch`) checks that everything is
+committed, runs lint and tests in a fresh copy of the repository, and
+commits the new version. When you push, GitHub's checks run, and once they
+pass a release `vX.Y.Z` appears on GitHub: a permanent name for that exact
+state of the project, its modules and its software. Make one for each
+talk, thesis draft or paper submission.

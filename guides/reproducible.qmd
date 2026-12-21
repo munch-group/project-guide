@@ -1,3 +1,7 @@
+---
+verified: 2026-12-21
+---
+
 
 # Reproducible research {#sec-reproducible-reserach}
 
@@ -12,10 +16,10 @@ Still, even with the best of intentions, simply recording the commands you used 
 1. Define version and location of data (if any) that serve as raw input to your analysis.
 2. Use `pixi` to define which external tools and libraries your analysis depend on.
 3. Use `git` for version control and backup and host your repository in the [group's GitHub organization](https://github.com/munch-group)
-4. Use `gwf` to pipeline your computationally demanding steps in an executable workflow.
+4. Use `gwf` workflows made of released analysis modules for your computationally demanding steps, configured in `analyses.yml`.
 5. Use executable `jupyter` notebooks for your experiments, plots, analyses, statistical tests, and interpretation.
 6. Use `quarto` to assemble reports or manuscripts that link directly to results in your notebooks.
-7. Make your GitHub repository public and publish your project's pages on GitHub Pages
+7. Make a release for every talk, thesis and paper, make your GitHub repository public, and publish your project's pages on GitHub Pages.
 
 ## Specify raw input data
 
@@ -46,13 +50,13 @@ In the world of data projects, there are three kinds of data files.
 
 **Type 1 files:** Files representing the input to your project: sequencing reads, genomes, genotypes, etc. These are usually difficult or expensive to reproduce and once made they never change. They are often too large to fit on GitHub, so they are saved (and backed up) indefinitely on the cluster, and can be distributed upon request to other researchers that want to replicate your analysis. Often the data is only local copy of data also available in a public database. You can put such files in the `data` folder of your repository on the cluster, but unless they are very small, do not `git add` these files to Git control.
 
-**Type 2 files:** Files representing your work and the results from the project: documentation, scripts, code, gwf workflows, notebooks, plots, tables, etc. These files are usually as small as they are precious and they are the ones you add to your Git repository and push to GitHub every time you change them: the workflow and its `analyses.yml`, `pixi.toml` and `pixi.lock`, and the files in `scripts`, `notebooks` and the documentation.
+**Type 2 files:** Files representing your work and the results from the project: documentation, scripts, code, gwf workflows, notebooks, plots, tables, etc. These files are usually as small as they are precious and they are the ones you add to your Git repository and push to GitHub every time you change them: `analyses.yml` and the module versions recorded in `modules/`, `pixi.toml` and `pixi.lock`, the notebooks and the documentation.
  
 **Type 3 files:** Files representing intermediary steps to get from files of type 1 to files of type 2. These can be large and many and often most of the harddisk space consumed by your project. However, they are easily regenerated if your project is reproducible. So type 3 files need *not* be saved indefinitely and they should *not* be added to your Git repository. In fact, type 3 files should be deleted as soon as the project is finished. All such files must be put in the `steps` folder or in folders inside the `steps` folder. This way, removing *all* type 3 files is safely done by deleting the content of the `steps` folder.
 
 ## Make computatioal steps an executable workflow 
 
-Pipeline the steps of the computationally demanding part of your analysis in executable workflows using cluster workflow tools like [GWF](https://gwf.app/). This ensures that interdependent steps are run in the right order and rerun if necessary.
+Pipeline the steps of the computationally demanding part of your analysis in executable workflows using cluster workflow tools like [GWF](https://gwf.app/). This ensures that interdependent steps are run in the right order and rerun if necessary. In the group, the steps come from analysis modules at released versions, and `analyses.yml` records what they ran on and with which settings (see [Workflows](workflows.qmd)). Every job records the versions of the software and scripts it used.
 
 ## Make your analysis executable
 
@@ -64,11 +68,11 @@ Keep the notebooks in the `notebooks` folder and name them so they sort in the o
 
 Compile your manuscript and any supplementary documents by linking to figures and results in your notebooks. This is easily done using tools like [Quarto](https://quarto.org/)
 
-Your project's `_quarto.yml` says which pages and notebooks make up the site. Render it with `pixi run quarto render`; GitHub publishes it from your repository when you push (see [Quarto reporting](quarto_jupyter.ipynb)).
+Your project's `_quarto.yml` says which pages and notebooks make up the site. Render it with `pixi run docs`; GitHub publishes it from your repository when you push (see [Quarto reporting](quarto.qmd)).
 
 ## Make your entire project publicly available
 
-Making your repository publicly available on GitHub. In addition to the scientific requirement, reproducibility allows anyone to benefit from and build upon your work, greatly increasing its value.
+Mark the exact state of the project behind each talk, thesis or paper with a release (`pixi run release minor`; see [Daily routines](daily_routines.qmd)), and make your repository publicly available on GitHub. In addition to the scientific requirement, reproducibility allows anyone to benefit from and build upon your work, greatly increasing its value.
 
 
 ## Reproducing your work

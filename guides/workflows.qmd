@@ -1,0 +1,86 @@
+---
+verified: 2026-12-21
+---
+
+# Workflows and analysis modules {#sec-workflows}
+
+The computing in a project is a [gwf](https://gwf.app) workflow: a set of
+*targets* (jobs), each with its input files, output files and the command
+that makes the outputs. gwf submits them to Slurm in the right order, and
+reruns a target when its inputs, its command or its scripts change.
+
+You do not write the targets yourself. They come from **analysis
+modules**: repositories made from the group's module template,
+[munch-group-tool](https://github.com/munch-group/munch-group-tool), each
+doing one analysis well (read mapping and calling, ARG inference, local
+ancestry, ...). Your project's `analyses.yml` says which modules to run,
+on what, with which settings.
+
+## The modules
+
+See [Templates and modules](templates.qmd) for the current list. Each
+module's website documents its settings (*Configuration*) and outputs.
+
+## Adding a module
+
+```{.bash filename="Terminal"}
+pixi run add-module relate          # the newest release of munch-group/relate
+```
+
+This adds the module as a git submodule in `modules/relate`, at a
+released version. Then describe what it should do in `analyses.yml`:
+
+```yaml
+account: <projectfolder>
+modules:
+  relate:
+    path: modules/relate
+    analyses:
+      - name: chr20
+        vcf: /path/to/data/chr20.vcf.gz
+        # ... the module's settings, see its Configuration page
+```
+
+The key (`relate`) names the targets and the output folder,
+`steps/relate/`. A module can appear several times under different keys.
+A setting starting with `@` takes another module's outputs:
+`"@relate:STEP/ANALYSIS:OUTPUT"` (each module's *Outputs* page lists them); gwf then runs that module first.
+
+Then:
+
+```{.bash filename="Terminal"}
+pixi run install-envs   # the module's software (once per module version)
+pixi run test           # checks analyses.yml against the modules' settings
+pixi run gwf status     # what would run
+git add analyses.yml && git commit -m "Run relate on chr20"
+```
+
+## Running the workflow
+
+```{.bash filename="Terminal"}
+pixi run gwf run               # submit everything that needs to run
+pixi run gwf status            # see progress
+pixi run gwf logs TARGET       # a target's output (add -e for errors)
+pixi run gwf cancel TARGET     # cancel
+```
+
+Run these on the front-end: gwf only submits, and the jobs run on compute
+nodes. gwf refuses to run when a module has uncommitted changes, so the
+results always match a committed state.
+
+## Updating a module
+
+```{.bash filename="Terminal"}
+cd modules/relate && git fetch --tags && git checkout v1.1.0 && cd ../..
+pixi run install-envs
+pixi run gwf status            # what the update makes rerun
+git commit -am "Use relate v1.1.0"
+```
+
+## When no module does what you need
+
+Ask first: a module may be close, and a new setting may be all it takes.
+New analyses become new modules (from munch-group-tool), so that the next
+project can use them too; an analysis specific to your project can be a
+module inside the project (a `<name>_workflow.py` at its root, listed with
+`path: .`). The module template's documentation explains how.

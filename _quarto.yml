@@ -1,34 +1,42 @@
 project:
   type: book
-  # output-dir: docs
 
 execute:
   echo: true
 
+filters:
+  - filters/verified.lua
+
 book:
   title: "Project Guide"
   author: "Kasper Munch"
+  repo-url: https://github.com/munch-group/project-guide
+  repo-actions: [edit, issue]
   chapters:
     - index.qmd
-    - part: "Project setup"
-      chapters: 
+    - part: "Getting started"
+      chapters:
       - guides/laptop_setup.qmd
       - guides/cluster_access.qmd
+      - guides/genomedk.qmd
       - guides/cluster_setup.qmd
-      - guides/reproducible.qmd
-    - part: "Quickstarts"
-      chapters: 
-      - guides/git_101.qmd      
-      - guides/jupyterlab.ipynb
-      - guides/quarto_jupyter.ipynb
-    - part: "Guides"
+      - guides/start_project.qmd
+    - part: "Daily work"
       chapters:
-      - guides/gwf.qmd      
-      - guides/git.qmd
+      - guides/daily_routines.qmd
+      - guides/workflows.qmd
+      - guides/notebooks.qmd
+      - guides/quarto.qmd
+      - guides/git_101.qmd
+      - guides/claude_code.qmd
+    - part: "Background"
+      chapters:
+      - guides/reproducible.qmd
+      - guides/templates.qmd
+    - part: "Python"
+      chapters:
       - guides/numpy_pandas.ipynb
       - guides/plotting.ipynb
-      - guides/submodules.qmd
-      - guides/pymc.ipynb
     - references.qmd
 
 bibliography: references.bib
@@ -38,7 +46,4 @@ format:
     theme:
       - default
       - custom.scss
-    # toc-depth: 1
     number-sections: false
-
-

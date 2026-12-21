@@ -1,0 +1,49 @@
+---
+verified: 2026-12-21
+---
+
+# Notebooks in VS Code {#sec-notebooks}
+
+Your analyses of the workflow's results live in Jupyter notebooks in
+`notebooks/`. Work on them in VS Code, running on the cluster with the
+project's software.
+
+## Opening a notebook
+
+1. Connect VS Code to the cluster with Remote-SSH (see
+   [Cluster access](cluster_access.qmd)) and open your project folder.
+2. Open a notebook in `notebooks/`.
+3. *Select Kernel* (top right) → *Python Environments* → the one in your
+   project's `.pixi/envs/default`. If it is not listed, run `pixi install`
+   in the project and reload the window.
+
+The notebook now runs on the cluster's front-end, with exactly the
+packages in `pixi.lock`.
+
+::: {.callout-warning}
+The front-end is shared by everyone. Plotting and small tables are fine;
+anything that computes for more than a few seconds belongs in the
+workflow, as a step of a module. Keep notebooks for looking at results.
+:::
+
+## Conventions
+
+- Name notebooks so they sort in the order they run:
+  `01_qc.ipynb`, `02_diversity.ipynb`.
+- Read workflow results from `steps/`, with paths relative to the
+  notebook: `../steps/relate/...`.
+- Give tables and figures you want in a report a label and a caption, in
+  the cell's first lines, and Quarto can embed them elsewhere
+  (see [Quarto reporting](quarto.qmd)):
+
+  ```python
+  #| label: fig-diversity
+  #| fig-cap: "Nucleotide diversity per population."
+  ```
+
+- `pixi run notebooks` reruns all notebooks in order, so their saved
+  outputs match the current results; the website shows those saved
+  outputs. Notebooks over 50 MB get their outputs cleared: make smaller
+  figures.
+- Commit notebooks with their outputs. `nbdime` (in the environment)
+  shows readable diffs: `pixi run nbdiff-web notebooks/01_qc.ipynb`.
