@@ -27,6 +27,7 @@ that brings template updates.
 | [recalling](https://github.com/munch-group/recalling) | read mapping, sex-aware variant calling and joint genotyping with GATK | [site](https://munch-group.github.io/recalling/) |
 | [relate](https://github.com/munch-group/relate) | ancestral recombination graphs with Relate | [site](https://munch-group.github.io/relate/) |
 | [rfmix](https://github.com/munch-group/rfmix) | local ancestry inference with RFMix | [site](https://munch-group.github.io/rfmix/) |
+| [ghostcatcher](https://github.com/munch-group/ghostcatcher) | ghost admixture and local ancestry from Relate genealogies with GhostCatcher | [site](https://munch-group.github.io/ghostcatcher/) |
 | [itrails](https://github.com/munch-group/itrails) | incomplete lineage sorting and speciation times with iTRAILS | [site](https://munch-group.github.io/itrails/) |
 
 Each module's repository has a `module.yml` describing its inputs,
