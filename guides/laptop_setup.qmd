@@ -43,7 +43,7 @@ You will install pixi on the cluster too (see [Cluster set up](cluster_setup.qmd
 
 ### Visual Studio Code
 
-<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Visual_Studio_Code_1.35_icon.svg/2560px-Visual_Studio_Code_1.35_icon.svg.png" align="right" width="80" />
+<img src="images/vscode.svg" alt="Visual Studio Code logo" align="right" width="80" />
 
 Install [Visual Studio Code](https://code.visualstudio.com/) (VS Code). You will use it to edit files on the cluster and to run Jupyter notebooks there. Install these extensions (the squares icon in the left bar, then search for the name):
 

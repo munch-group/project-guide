@@ -12,7 +12,7 @@ Make sure you follow it to the letter. Do each step in order, and do not proceed
 
 :::
 
-<img src="https://icon-library.com/images/62418-database-icons-virtual-servers-computer-private-server.png" align="right" width="150"  />
+<i class="bi bi-hdd-rack" aria-hidden="true" style="float: right; font-size: 6rem; line-height: 1; margin-left: 1rem;"></i>
 
 The [GenomeDK](https://genome.au.dk/) cluster is a huge collection of computers with a shared file system. You can find lots of helpful information about the cluster on their homepage beyond what I cover on these pages. The cluster does not have a screen or keyboard you can use, but by connecting to the cluster from your computer, you can create and edit files much like if they were on your laptop. These pages take you through the steps to connect and access the cluster.
 

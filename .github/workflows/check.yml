@@ -30,6 +30,7 @@ jobs:
       - name: Pages not verified for six months
         run: python3 tools/check-verified.py
 
+      # github.com/join works in a browser but answers 403 to link checkers.
       - name: Links
         uses: lycheeverse/lychee-action@v2
         with:
@@ -37,6 +38,7 @@ jobs:
             --no-progress --max-retries 3 --timeout 30
             --exclude '^https://github\.com/munch-group/[^/]+/(edit|issues/new)'
             --exclude 'login\.genome\.au\.dk'
+            --exclude '^https://github\.com/(join|signup)'
             '_book/**/*.html'
           fail: true
 
