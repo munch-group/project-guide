@@ -25,8 +25,8 @@ cluster. Three things keep it from going stale:
 3. **Change triggers.** Update the guide in the same piece of work as any
    of these changes:
    - a template's layout, questions, pixi tasks, or creation commands
-     (pages: Start your project, Daily routines, Workflows, Notebooks,
-     Quarto, Templates and modules);
+     (pages: Start your project, Start a Python library, Daily routines,
+     Workflows, Notebooks, Quarto, Templates and modules);
    - the release or template-update procedure (Daily routines);
    - a new, renamed or retired module (Templates and modules);
    - how Claude Code, walls boxes or the munch-group-setup skill are used

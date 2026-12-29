@@ -37,6 +37,7 @@ book:
       chapters:
       - guides/numpy_pandas.ipynb
       - guides/plotting.ipynb
+      - guides/start_library.qmd
     - references.qmd
 
 bibliography: references.bib

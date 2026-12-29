@@ -1,0 +1,157 @@
+---
+verified: 2026-12-29
+---
+
+# Start a Python library {#sec-start-library}
+
+When code is useful in more than one project, put it in a library: a
+Python package with its own repository, tests and documentation, that
+anyone can install with pixi, conda or pip. The group's libraries are made
+from the template
+[munch-group-library](https://github.com/munch-group/munch-group-library).
+The template gives you the packaging, tests, a documentation website with
+an API reference, and releases to PyPI and the munch-group conda channel,
+and it keeps improving: your library receives its updates as pull
+requests.
+
+Code for a single project belongs in that project (see
+[Start your project](start_project.qmd)), and a gwf workflow for one
+analysis belongs in an analysis module (see
+[Templates and modules](templates.qmd)).
+
+## Before you start
+
+You need the same things as for a project: a GitHub account that is a
+member of munch-group, an SSH key, git's name and email, and pixi (see
+[Start your project](start_project.qmd#before-you-start)). You can work on
+a library on the cluster or on your laptop.
+
+Choose a name of lowercase letters, digits and hyphens, and check that it
+is not taken on [PyPI](https://pypi.org). In Python, the hyphens become
+underscores: `my-lib` is imported as `my_lib`.
+
+## Create the library
+
+In the folder where you want it, run (with your library's name instead of
+`my-lib`):
+
+```{.bash filename="Terminal"}
+pixi exec copier copy gh:munch-group/munch-group-library my-lib
+```
+
+Copier asks for the project name and the package name (the suggested ones
+are fine), a one-line description, your name and email, and the copyright
+year. Then:
+
+```{.bash filename="Terminal"}
+cd my-lib
+git init -b main
+pixi install          # the development environment; creates pixi.lock
+pixi run test
+git add -A
+git commit -m "Create my-lib from template"
+gh repo create munch-group/my-lib --public --source . --push
+```
+
+(`pixi exec gh auth login` logs you in to GitHub the first time.)
+
+## Set up GitHub and PyPI
+
+Once for each library:
+
+1. **Website**: in the repository on GitHub, Settings → Pages → Source:
+   "GitHub Actions". The "Render and Publish" workflow fails until this is
+   set; run it again afterwards, from the Actions tab.
+2. **PyPI**: on pypi.org, add a
+   [Trusted Publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+   for the repository, with the workflow name `pypi-release.yml` and no
+   environment.
+3. **Secrets**: ask Kasper to check that the organization's secrets
+   `ANACONDA_TOKEN` (conda packages) and `TEMPLATE_UPDATE_TOKEN` (releases
+   and template updates) are available to the repository.
+
+## What is in it
+
+| Path | What |
+|:---|:---|
+| `src/my_lib/` | your code; `__init__.py` lists what `import my_lib` offers |
+| `test/` | the tests |
+| `pyproject.toml` | name, version, dependencies, command-line programs, and the pixi environment and tasks |
+| `pixi.lock` | the exact development environment (in git; the checks on GitHub need it) |
+| `docs/pages/` | the website's pages, as notebooks |
+| `docs/_quarto.yml` | the website's menus, and what the API reference includes |
+| `conda-build/` | the conda recipe, which reads `pyproject.toml` |
+| `.github/workflows/` | tests, website, releases and template updates |
+| `README.md` | how to install and develop the library |
+
+## First steps
+
+1. Replace the example code in `src/my_lib/modulename.py` and its tests in
+   `test/test_modulename.py` with your own, and update `__init__.py`.
+2. In `pyproject.toml`, point the program under `[project.scripts]` at a
+   function of yours, or remove it.
+3. In `docs/_quarto.yml`, list your functions in the `sections` under
+   `quartodoc`: the API reference is made from their docstrings.
+4. Replace the text in `docs/pages/overview.ipynb` (the front page) and
+   `docs/pages/example.ipynb`.
+
+### Dependencies
+
+Packages your library imports go in the `dependencies` list under
+`[project]` in `pyproject.toml`: those are installed with it, by both pip
+and conda. Then run `pixi install`, and commit `pixi.lock` too. `pixi add
+NAME` only adds a package to your development environment, so use it for
+tools, not for what the library needs to work.
+
+## Daily work
+
+The commands are those in [Daily routines](daily_routines.qmd), without
+the workflow ones:
+
+| Task | Command |
+|:---|:---|
+| Run the tests | `pixi run test` |
+| Check code | `pixi run lint` (`pixi run format` tidies it) |
+| Rerun the documentation notebooks | `pixi run notebooks` |
+| Render the website | `pixi run docs` (open `docs/_build/index.html`) |
+| Commit | `git add FILES`, then `pixi run commit` or `git commit -m "..."` |
+| Push | `git push` |
+
+When you push to `main`, GitHub runs lint and the tests on Python
+3.11–3.14, and publishes the website at
+`https://munch-group.github.io/my-lib/`. It shows the outputs saved in the
+notebooks, so rerun them when the code they use changes.
+
+## Release a version
+
+On `main`, with everything committed:
+
+```{.bash filename="Terminal"}
+pixi run release minor --dry-run   # shows the version it would release
+pixi run release minor             # or major, patch
+git push
+```
+
+This checks the library in a fresh copy and commits the new version. Once
+the tests pass on GitHub, the release `vX.Y.Z` appears there, and the PyPI
+and conda packages are built from it. Use `patch` for fixes, `minor` for
+new features, and `major` when code that uses the library must change. Do
+not edit the version or make tags yourself.
+
+Others, and your own projects, can then install it:
+
+```{.bash filename="Terminal"}
+pixi workspace channel add munch-group
+pixi add my-lib
+```
+
+or with `conda install -c munch-group my-lib` or `pip install my-lib`.
+
+## Template updates
+
+They arrive as pull requests, as in a project (see
+[Daily routines](daily_routines.qmd#template-updates)).
+
+To move an existing library onto the template, or for anything else about
+it, see the
+[template's README](https://github.com/munch-group/munch-group-library#readme).

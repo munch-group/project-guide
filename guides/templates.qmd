@@ -7,6 +7,9 @@ verified: 2026-12-21
 The group's repositories are made from three
 [Copier](https://copier.readthedocs.io) templates. Each template's README
 is its documentation; this page only points to them.
+[Start your project](start_project.qmd) and
+[Start a Python library](start_library.qmd) take you through using two of
+them.
 
 | Template | For | Docs |
 |:---|:---|:---|

@@ -14,7 +14,8 @@ project in the group, on the GenomeDK cluster.
   modules, notebooks in VS Code, Quarto, git, and Claude Code.
 - **Background**: why we work this way, and the templates and modules
   everything is made from.
-- **Python**: introductions to numpy, pandas and plotting.
+- **Python**: introductions to numpy, pandas and plotting, and how to make
+  a Python library from the group's template.
 
 Each page says when it was last checked against the current setup. If
 something is wrong or missing, use *Report an issue* (or *Edit this page*)
